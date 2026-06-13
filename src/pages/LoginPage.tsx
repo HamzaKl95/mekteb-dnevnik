@@ -3,11 +3,11 @@ import { Eye, EyeOff, LockKeyhole, Mail } from 'lucide-react'
 import { Navigate } from 'react-router-dom'
 import { Button } from '../components/Button'
 import { Logo } from '../components/Logo'
-import { useAuth } from '../contexts/AuthContext'
+import { SUPER_ADMIN_EMAIL, useAuth } from '../contexts/AuthContext'
 
 export function LoginPage() {
   const { user, signIn, demoMode, configured } = useAuth()
-  const [email, setEmail] = useState(demoMode ? 'demo@mekteb.ba' : '')
+  const [email, setEmail] = useState(demoMode ? 'demo@mekteb.ba' : SUPER_ADMIN_EMAIL)
   const [password, setPassword] = useState(demoMode ? 'demo1234' : '')
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
@@ -59,7 +59,7 @@ export function LoginPage() {
               <span className="mb-2 block text-sm font-semibold text-slate-700">Email adresa</span>
               <div className="relative">
                 <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={19} />
-                <input className="field pl-12" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="vas@email.ba" required />
+                <input className="field pl-12 read-only:bg-slate-50 read-only:text-slate-500" type="email" autoComplete="username" value={email} onChange={(event) => setEmail(event.target.value)} readOnly={!demoMode} required />
               </div>
             </label>
 

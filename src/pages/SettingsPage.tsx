@@ -38,6 +38,7 @@ export function SettingsPage() {
             <div className="min-w-0 flex-1">
               <p className="text-xs text-slate-400">Prijavljeni korisnik</p>
               <p className="truncate text-sm font-semibold text-slate-800">{user?.email}</p>
+              <p className="mt-0.5 text-xs font-medium text-emerald-700">Super administrator</p>
             </div>
             <ShieldCheck className="text-emerald-600" size={20} />
           </div>

@@ -1,6 +1,10 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import type { User } from '@supabase/supabase-js'
 import type { AppUser } from '../types'
 import { isDemoMode, isSupabaseConfigured, supabase } from '../lib/supabase'
+
+export const SUPER_ADMIN_EMAIL = 'hamza_klopic@hotmail.com'
+const SUPER_ADMIN_ROLE = 'super_admin'
 
 interface AuthContextValue {
   user: AppUser | null
@@ -14,13 +18,26 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | null>(null)
 const DEMO_SESSION_KEY = 'mekteb-demo-session'
 
-function readDemoUser() {
+function toAppUser(authUser: User | null | undefined): AppUser | null {
+  const email = authUser?.email?.trim().toLowerCase()
+  if (
+    !authUser ||
+    email !== SUPER_ADMIN_EMAIL ||
+    authUser.app_metadata.role !== SUPER_ADMIN_ROLE
+  ) {
+    return null
+  }
+
+  return { id: authUser.id, email, role: SUPER_ADMIN_ROLE }
+}
+
+function readDemoUser(): AppUser | null {
   try {
     const saved = localStorage.getItem(DEMO_SESSION_KEY)
     if (!saved) return null
     const parsed = JSON.parse(saved) as Partial<AppUser>
     return typeof parsed.id === 'string' && typeof parsed.email === 'string'
-      ? { id: parsed.id, email: parsed.email }
+      ? { id: parsed.id, email: parsed.email, role: SUPER_ADMIN_ROLE }
       : null
   } catch {
     try {
@@ -48,18 +65,35 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return
     }
 
-    void supabase!.auth.getSession()
-      .then(({ data }) => {
-        const authUser = data.session?.user
-        setUser(authUser ? { id: authUser.id, email: authUser.email ?? '' } : null)
+    void supabase!.auth.getUser()
+      .then(async ({ data, error }) => {
+        if (error || !data.user) {
+          setUser(null)
+          return
+        }
+
+        const appUser = toAppUser(data.user)
+        if (!appUser) {
+          await supabase!.auth.signOut()
+          setUser(null)
+          return
+        }
+
+        const { data: refreshed } = await supabase!.auth.refreshSession()
+        setUser(toAppUser(refreshed.user) ?? appUser)
       })
       .catch(() => setUser(null))
       .finally(() => setLoading(false))
 
-    const { data: listener } = supabase!.auth.onAuthStateChange((_event, session) => {
-      const authUser = session?.user
-      setUser(authUser ? { id: authUser.id, email: authUser.email ?? '' } : null)
+    const { data: listener } = supabase!.auth.onAuthStateChange((event, session) => {
+      if (event === 'INITIAL_SESSION') return
+      const appUser = toAppUser(session?.user)
+      setUser(appUser)
       setLoading(false)
+
+      if (session?.user && !appUser) {
+        setTimeout(() => { void supabase!.auth.signOut() }, 0)
+      }
     })
 
     return () => listener.subscription.unsubscribe()
@@ -72,14 +106,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     configured: isDemoMode || isSupabaseConfigured,
     signIn: async (email, password) => {
       if (isDemoMode) {
-        const demoUser = { id: 'demo-user', email: email || 'demo@mekteb.ba' }
+        const demoUser: AppUser = { id: 'demo-user', email: email || 'demo@mekteb.ba', role: SUPER_ADMIN_ROLE }
         localStorage.setItem(DEMO_SESSION_KEY, JSON.stringify(demoUser))
         setUser(demoUser)
         return
       }
       if (!supabase) throw new Error('Supabase nije konfigurisan. Dodajte vrijednosti u .env datoteku.')
-      const { error } = await supabase!.auth.signInWithPassword({ email, password })
+      if (email.trim().toLowerCase() !== SUPER_ADMIN_EMAIL) {
+        throw new Error('Ovaj korisnički račun nema pristup aplikaciji.')
+      }
+
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: SUPER_ADMIN_EMAIL,
+        password
+      })
       if (error) throw error
+      const appUser = toAppUser(data.user)
+      if (!appUser) {
+        await supabase.auth.signOut()
+        throw new Error('Ovaj korisnički račun nema pristup aplikaciji.')
+      }
+      setUser(appUser)
     },
     signOut: async () => {
       if (isDemoMode) {

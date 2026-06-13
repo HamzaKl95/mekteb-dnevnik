@@ -58,4 +58,5 @@ export type AttendanceInput = Omit<Attendance, 'id' | 'created_at' | 'user_id'>
 export interface AppUser {
   id: string
   email: string
+  role: 'super_admin'
 }
