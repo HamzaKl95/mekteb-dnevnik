@@ -1,9 +1,9 @@
-import { BookOpen, ChevronRight, RotateCcw, Trash2 } from 'lucide-react'
+import { BookOpen, ChevronRight, Edit3, RotateCcw, Trash2 } from 'lucide-react'
 import type { ProgressEntry } from '../types'
 import { formatDate } from '../lib/utils'
 import { Card } from './Card'
 
-export function ProgressCard({ entry, childName, onDelete, compact = false }: { entry: ProgressEntry; childName?: string; onDelete?: () => void; compact?: boolean }) {
+export function ProgressCard({ entry, childName, onEdit, onDelete, compact = false }: { entry: ProgressEntry; childName?: string; onEdit?: () => void; onDelete?: () => void; compact?: boolean }) {
   return (
     <Card className="relative overflow-hidden p-4">
       <div className="absolute inset-y-0 left-0 w-1 bg-gold-400" />
@@ -31,7 +31,12 @@ export function ProgressCard({ entry, childName, onDelete, compact = false }: { 
         </div>
         {compact && <ChevronRight className="mt-3 shrink-0 text-slate-300" size={18} />}
       </div>
-      {onDelete && !compact && <button type="button" onClick={onDelete} className="ml-auto mt-3 flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-xs font-bold text-red-600 hover:bg-red-50"><Trash2 size={15} /> Obriši unos</button>}
+      {(onEdit || onDelete) && !compact && (
+        <div className="mt-3 flex justify-end gap-2 border-t border-slate-100 pt-3">
+          {onEdit && <button type="button" onClick={onEdit} className="flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-xs font-bold text-forest-700 hover:bg-forest-50"><Edit3 size={15} /> Uredi</button>}
+          {onDelete && <button type="button" onClick={onDelete} className="flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-xs font-bold text-red-600 hover:bg-red-50"><Trash2 size={15} /> Obriši</button>}
+        </div>
+      )}
     </Card>
   )
 }

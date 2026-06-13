@@ -17,6 +17,7 @@ interface DataContextValue {
   updateChild: (id: string, input: ChildInput) => Promise<void>
   deleteChild: (id: string) => Promise<void>
   addProgress: (input: ProgressInput) => Promise<void>
+  updateProgress: (id: string, input: ProgressInput) => Promise<void>
   deleteProgress: (id: string) => Promise<void>
   addLesson: (input: LessonInput) => Promise<Lesson>
   updateLesson: (id: string, input: LessonInput) => Promise<void>
@@ -195,12 +196,28 @@ export function DataProvider({ children: content }: { children: ReactNode }) {
     addProgress: async (input) => {
       const normalized = normalizeProgress(input)
       if (demoMode) {
-        const entry: ProgressEntry = { ...normalized, id: createId(), created_at: new Date().toISOString() }
+        const now = new Date().toISOString()
+        const entry: ProgressEntry = { ...normalized, id: createId(), created_at: now, updated_at: now }
         updateDemo((current) => ({ ...current, progress: [entry, ...current.progress].sort(compareByDateDesc) }))
         return
       }
       const { error: insertError } = await supabase!.from('progress_entries').insert(normalized)
       if (insertError) throw insertError
+      await refresh()
+    },
+    updateProgress: async (id, input) => {
+      const normalized = normalizeProgress(input)
+      if (demoMode) {
+        updateDemo((current) => ({
+          ...current,
+          progress: current.progress
+            .map((entry) => entry.id === id ? { ...entry, ...normalized, updated_at: new Date().toISOString() } : entry)
+            .sort(compareByDateDesc)
+        }))
+        return
+      }
+      const { error: updateError } = await supabase!.from('progress_entries').update(normalized).eq('id', id)
+      if (updateError) throw updateError
       await refresh()
     },
     deleteProgress: async (id) => {

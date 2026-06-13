@@ -27,8 +27,9 @@ export interface Database {
           id: string
           user_id: string
           created_at: string
+          updated_at: string
         }
-        Insert: Partial<Pick<Database['public']['Tables']['progress_entries']['Row'], 'id' | 'user_id' | 'created_at'>> & ProgressInput
+        Insert: Partial<Pick<Database['public']['Tables']['progress_entries']['Row'], 'id' | 'user_id' | 'created_at' | 'updated_at'>> & ProgressInput
         Update: Partial<ProgressInput & { user_id: string }>
         Relationships: []
       }

@@ -1,4 +1,4 @@
-import { ArrowRight, BookMarked, CalendarClock, GraduationCap, Plus, RotateCcw, UserPlus, UserRoundCheck, Users } from 'lucide-react'
+import { ArrowRight, BookMarked, CalendarClock, GraduationCap, Plus, UserPlus, UserRoundCheck, Users } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Card } from '../components/Card'
 import { EmptyState } from '../components/EmptyState'
@@ -9,25 +9,19 @@ import { formatDate } from '../lib/utils'
 export function DashboardPage() {
   const { children, progress, lessons } = useData()
   const activeChildren = children.filter((child) => child.status === 'aktivan')
-  const latestProgressByChild = new Map<string, (typeof progress)[number]>()
-  progress.forEach((entry) => {
-    if (!latestProgressByChild.has(entry.child_id)) latestProgressByChild.set(entry.child_id, entry)
-  })
-  const repeatCount = [...latestProgressByChild.values()].filter((entry) => entry.sljedece_za_nauciti.trim()).length
   const recentThreshold = new Date()
   recentThreshold.setDate(recentThreshold.getDate() - 7)
   const recentProgressCount = progress.filter((entry) => new Date(`${entry.datum}T23:59:59`) >= recentThreshold).length
   const latestLesson = lessons[0]
   const latestProgress = progress.slice(0, 3)
   const hour = new Date().getHours()
-  const greeting = hour < 12 ? 'Dobro jutro' : hour < 18 ? 'Dobar dan' : 'Dobro veče'
+  const greeting = hour < 12 ? 'Selam alejk' : hour < 18 ? 'Selam alejk' : 'Selam alejk'
   const dateLabel = new Intl.DateTimeFormat('bs-BA', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date())
 
   const stats = [
     { label: 'Ukupno djece', value: children.length, icon: Users, tone: 'bg-forest-50 text-forest-700' },
     { label: 'Aktivna djeca', value: activeChildren.length, icon: UserRoundCheck, tone: 'bg-emerald-50 text-emerald-700' },
-    { label: 'Unosi zadnjih 7 dana', value: recentProgressCount, icon: CalendarClock, tone: 'bg-blue-50 text-blue-700' },
-    { label: 'Trebaju ponoviti', value: repeatCount, icon: RotateCcw, tone: 'bg-gold-50 text-gold-600' }
+    { label: 'Unosi zadnjih 7 dana', value: recentProgressCount, icon: CalendarClock, tone: 'bg-blue-50 text-blue-700' }
   ]
 
   return (

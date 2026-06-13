@@ -1,16 +1,19 @@
-import { CalendarDays, Edit3, GraduationCap, MessageCircle, Phone, Plus, Sparkles, Trash2 } from 'lucide-react'
+import { CalendarDays, Edit3, FileDown, GraduationCap, MessageCircle, Phone, Plus, Sparkles, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Button } from '../components/Button'
 import { Card } from '../components/Card'
+import { ChildReportDialog } from '../components/ChildReportDialog'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { EmptyState } from '../components/EmptyState'
 import { PageHeader } from '../components/PageHeader'
 import { ProgressCard } from '../components/ProgressCard'
+import { ProgressEditDialog } from '../components/ProgressEditDialog'
 import { StatusBadge } from '../components/StatusBadge'
 import { useData } from '../contexts/DataContext'
 import { useToast } from '../contexts/ToastContext'
 import { formatDate, initials } from '../lib/utils'
+import type { ProgressEntry, ProgressInput } from '../types'
 
 type DeleteTarget = { type: 'child' } | { type: 'progress'; id: string } | null
 
@@ -18,12 +21,16 @@ export function ChildProfilePage() {
   const { id } = useParams()
   const navigate = useNavigate()
   const { showToast } = useToast()
-  const { children, progress, deleteChild, deleteProgress } = useData()
+  const { children, progress, lessons, attendance, deleteChild, deleteProgress, updateProgress } = useData()
   const child = children.find((item) => item.id === id)
   const entries = progress.filter((entry) => entry.child_id === id).sort((a, b) => b.datum.localeCompare(a.datum))
   const [actionError, setActionError] = useState('')
   const [deleting, setDeleting] = useState(false)
   const [deleteTarget, setDeleteTarget] = useState<DeleteTarget>(null)
+  const [editingEntry, setEditingEntry] = useState<ProgressEntry | null>(null)
+  const [savingEdit, setSavingEdit] = useState(false)
+  const [editError, setEditError] = useState('')
+  const [reportOpen, setReportOpen] = useState(false)
 
   if (!child) {
     return <EmptyState icon={GraduationCap} title="Dijete nije pronađeno" description="Zapis je možda obrisan ili nije dostupan." action={<Button onClick={() => navigate('/children')}>Nazad na listu</Button>} />
@@ -50,6 +57,21 @@ export function ChildProfilePage() {
       setActionError(caughtError instanceof Error ? caughtError.message : 'Brisanje nije uspjelo.')
     } finally {
       setDeleting(false)
+    }
+  }
+
+  async function saveProgress(input: ProgressInput) {
+    if (!editingEntry) return
+    setSavingEdit(true)
+    setEditError('')
+    try {
+      await updateProgress(editingEntry.id, input)
+      showToast('Napredak je uspješno ažuriran')
+      setEditingEntry(null)
+    } catch (caughtError) {
+      setEditError(caughtError instanceof Error ? caughtError.message : 'Ažuriranje napretka nije uspjelo.')
+    } finally {
+      setSavingEdit(false)
     }
   }
 
@@ -99,10 +121,13 @@ export function ChildProfilePage() {
       <Link to={`/children/${child.id}/progress/new`} className="mt-4 flex min-h-16 items-center justify-center gap-2 rounded-[1.5rem] bg-forest-900 px-5 font-bold text-white shadow-lg shadow-forest-900/15 transition active:scale-[0.99]">
         <Plus size={21} /> Dodaj napredak
       </Link>
+      <button type="button" onClick={() => setReportOpen(true)} className="mt-3 flex min-h-14 w-full items-center justify-center gap-2 rounded-[1.5rem] border border-gold-200 bg-gold-50 px-5 text-sm font-bold text-gold-700 transition active:scale-[0.99]">
+        <FileDown size={19} /> Izvezi PDF izvještaj
+      </button>
 
       <section className="mt-7">
         <div className="section-label"><div><h2 className="section-title">Zadnji napredak</h2><p className="mt-0.5 text-xs text-slate-500">Najnovija zabilježena aktivnost</p></div><Sparkles className="text-gold-500" size={20} /></div>
-        {latestEntry ? <div className="rounded-[2rem] bg-gradient-to-br from-gold-50 to-white p-1 shadow-card"><ProgressCard entry={latestEntry} onDelete={() => setDeleteTarget({ type: 'progress', id: latestEntry.id })} /></div> : <EmptyState icon={GraduationCap} title="Još nema napretka" description="Dodajte prvi napredak za ovo dijete." />}
+        {latestEntry ? <div className="rounded-[2rem] bg-gradient-to-br from-gold-50 to-white p-1 shadow-card"><ProgressCard entry={latestEntry} onEdit={() => { setEditError(''); setEditingEntry(latestEntry) }} onDelete={() => setDeleteTarget({ type: 'progress', id: latestEntry.id })} /></div> : <EmptyState icon={GraduationCap} title="Još nema napretka" description="Dodajte prvi napredak za ovo dijete." />}
       </section>
 
       {olderEntries.length > 0 && (
@@ -113,7 +138,7 @@ export function ChildProfilePage() {
               {olderEntries.map((entry) => (
                 <div key={entry.id} className="relative">
                   <span className="absolute -left-[1.65rem] top-6 h-3 w-3 rounded-full border-2 border-[#F7F6F1] bg-gold-400 ring-2 ring-forest-100" />
-                  <ProgressCard entry={entry} onDelete={() => setDeleteTarget({ type: 'progress', id: entry.id })} />
+                  <ProgressCard entry={entry} onEdit={() => { setEditError(''); setEditingEntry(entry) }} onDelete={() => setDeleteTarget({ type: 'progress', id: entry.id })} />
                 </div>
               ))}
             </div>
@@ -134,6 +159,8 @@ export function ChildProfilePage() {
         onClose={() => setDeleteTarget(null)}
         onConfirm={() => void confirmDelete()}
       />
+      <ProgressEditDialog entry={editingEntry} saving={savingEdit} error={editError} onSave={saveProgress} onClose={() => { setEditingEntry(null); setEditError('') }} />
+      <ChildReportDialog open={reportOpen} child={child} progress={progress} lessons={lessons} attendance={attendance} onClose={() => setReportOpen(false)} onGenerated={() => showToast('PDF izvještaj je uspješno generisan.')} />
     </div>
   )
 }

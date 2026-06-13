@@ -27,6 +27,7 @@ export interface ProgressEntry {
   ocjena_napomena: string
   posebna_napomena: string
   created_at: string
+  updated_at?: string
 }
 
 export interface Lesson {
@@ -51,7 +52,7 @@ export interface Attendance {
 }
 
 export type ChildInput = Omit<Child, 'id' | 'created_at' | 'updated_at' | 'user_id'>
-export type ProgressInput = Omit<ProgressEntry, 'id' | 'created_at' | 'user_id'>
+export type ProgressInput = Omit<ProgressEntry, 'id' | 'created_at' | 'updated_at' | 'user_id'>
 export type LessonInput = Omit<Lesson, 'id' | 'created_at' | 'user_id'>
 export type AttendanceInput = Omit<Attendance, 'id' | 'created_at' | 'user_id'>
 
