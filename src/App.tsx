@@ -28,7 +28,7 @@ function DataGate() {
   if (loading) return <LoadingScreen />
   if (error) {
     return (
-      <div className="grid min-h-dvh place-items-center bg-[#f4f6f1] px-5">
+      <div className="grid min-h-dvh place-items-center bg-[#F7F6F1] px-5">
         <div className="max-w-sm rounded-3xl bg-white p-6 text-center shadow-card">
           <h1 className="text-xl font-bold text-forest-950">Podaci nisu učitani</h1>
           <p className="mt-2 text-sm leading-6 text-slate-500">{error}</p>

@@ -7,6 +7,7 @@ import { EmptyState } from '../components/EmptyState'
 import { FormField } from '../components/FormField'
 import { PageHeader } from '../components/PageHeader'
 import { useData } from '../contexts/DataContext'
+import { useToast } from '../contexts/ToastContext'
 import { todayIso } from '../lib/utils'
 import type { ProgressArea, ProgressInput } from '../types'
 
@@ -16,6 +17,7 @@ export function ProgressFormPage() {
   const { id: routeChildId } = useParams()
   const { children, addProgress } = useData()
   const navigate = useNavigate()
+  const { showToast } = useToast()
   const routeChild = children.find((child) => child.id === routeChildId)
   const eligibleChildren = children.filter((child) => child.status !== 'neaktivan' || child.id === routeChildId)
   const [form, setForm] = useState<ProgressInput>({
@@ -49,6 +51,7 @@ export function ProgressFormPage() {
     setError('')
     try {
       await addProgress(form)
+      showToast('Napredak je uspješno sačuvan.')
       navigate(`/children/${form.child_id}`)
     } catch (caughtError) {
       setError(caughtError instanceof Error ? caughtError.message : 'Unos nije sačuvan.')
@@ -62,7 +65,7 @@ export function ProgressFormPage() {
       <PageHeader title="Novi napredak" subtitle="Zabilježite šta je dijete učilo" back />
       <form onSubmit={submit}>
         {error && <div className="mb-4 rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
-        <Card className="space-y-5">
+        <Card className="space-y-5 p-5">
           <FormField label="Dijete" htmlFor="child_id">
             <select id="child_id" className="field" value={form.child_id} onChange={(event) => update('child_id', event.target.value)} required disabled={Boolean(routeChildId)}>
               <option value="">Odaberite dijete</option>
@@ -102,7 +105,7 @@ export function ProgressFormPage() {
           </FormField>
         </Card>
 
-        <div className="mt-5 flex gap-3">
+        <div className="sticky bottom-24 z-20 -mx-4 mt-5 flex gap-3 border-t border-slate-200/70 bg-[#F7F6F1]/95 px-4 pb-2 pt-3 backdrop-blur-xl">
           <Button type="button" variant="secondary" fullWidth onClick={() => navigate(-1)}>Odustani</Button>
           <Button type="submit" fullWidth loading={saving}>Sačuvaj unos</Button>
         </div>

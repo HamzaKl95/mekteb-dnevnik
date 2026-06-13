@@ -6,7 +6,7 @@
   :root {
     font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     color: #1f2d28;
-    background: #f4f6f1;
+    background: #f7f6f1;
     font-synthesis: none;
     text-rendering: optimizeLegibility;
   }
@@ -25,7 +25,8 @@
     margin: 0;
     background:
       radial-gradient(circle at 100% 0%, rgba(222, 192, 102, 0.09), transparent 25rem),
-      #f4f6f1;
+      #f7f6f1;
+    overscroll-behavior-y: none;
   }
 
   button,
@@ -39,18 +40,51 @@
   a {
     touch-action: manipulation;
   }
+
+  :focus-visible {
+    outline: 3px solid rgba(205, 162, 59, 0.45);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    color: #0b271f;
+    background: #f5edce;
+  }
 }
 
 @layer components {
   .field {
-    @apply min-h-12 w-full rounded-2xl border border-slate-200 bg-white px-4 text-base text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-forest-500 focus:ring-4 focus:ring-forest-100;
+    @apply min-h-14 w-full rounded-2xl border border-slate-200 bg-white px-4 text-base text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-forest-500 focus:ring-4 focus:ring-forest-100 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500;
   }
 
   .textarea-field {
-    @apply field min-h-28 resize-y py-3;
+    @apply field min-h-32 resize-y py-3.5 leading-6;
+  }
+
+  .section-label {
+    @apply mb-3 flex items-center justify-between gap-3;
+  }
+
+  .section-title {
+    @apply text-lg font-bold tracking-tight text-forest-950;
+  }
+
+  .icon-button {
+    @apply grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white text-forest-800 shadow-sm transition active:scale-95;
   }
 
   .safe-bottom {
     padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
   }
 }

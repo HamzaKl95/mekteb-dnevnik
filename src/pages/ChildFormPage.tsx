@@ -7,6 +7,7 @@ import { EmptyState } from '../components/EmptyState'
 import { FormField } from '../components/FormField'
 import { PageHeader } from '../components/PageHeader'
 import { useData } from '../contexts/DataContext'
+import { useToast } from '../contexts/ToastContext'
 import { todayIso } from '../lib/utils'
 import type { ChildInput, ChildStatus } from '../types'
 
@@ -25,6 +26,7 @@ export function ChildFormPage() {
   const { id } = useParams()
   const { children, addChild, updateChild } = useData()
   const navigate = useNavigate()
+  const { showToast } = useToast()
   const existing = children.find((child) => child.id === id)
   const [form, setForm] = useState<ChildInput>(createEmptyForm)
   const [saving, setSaving] = useState(false)
@@ -52,9 +54,11 @@ export function ChildFormPage() {
     try {
       if (existing) {
         await updateChild(existing.id, form)
+        showToast('Podaci o djetetu su ažurirani.')
         navigate(`/children/${existing.id}`)
       } else {
         const child = await addChild(form)
+        showToast('Novo dijete je uspješno dodano.')
         navigate(`/children/${child.id}`)
       }
     } catch (caughtError) {
@@ -69,7 +73,7 @@ export function ChildFormPage() {
       <PageHeader title={existing ? 'Uredi dijete' : 'Novo dijete'} subtitle="Osnovni podaci i kontakt" back />
       <form onSubmit={submit}>
         {error && <div className="mb-4 rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
-        <Card className="space-y-5">
+        <Card className="space-y-5 p-5">
           <FormField label="Ime i prezime" htmlFor="ime_prezime">
             <input id="ime_prezime" className="field" value={form.ime_prezime} onChange={(event) => update('ime_prezime', event.target.value)} placeholder="npr. Ahmed Hadžić" required autoFocus />
           </FormField>
@@ -100,7 +104,7 @@ export function ChildFormPage() {
           </FormField>
         </Card>
 
-        <div className="mt-5 flex gap-3">
+        <div className="sticky bottom-24 z-20 -mx-4 mt-5 flex gap-3 border-t border-slate-200/70 bg-[#F7F6F1]/95 px-4 pb-2 pt-3 backdrop-blur-xl">
           <Button type="button" variant="secondary" fullWidth onClick={() => navigate(-1)}>Odustani</Button>
           <Button type="submit" fullWidth loading={saving}>Sačuvaj</Button>
         </div>

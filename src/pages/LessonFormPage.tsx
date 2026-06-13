@@ -7,6 +7,7 @@ import { EmptyState } from '../components/EmptyState'
 import { FormField } from '../components/FormField'
 import { PageHeader } from '../components/PageHeader'
 import { useData } from '../contexts/DataContext'
+import { useToast } from '../contexts/ToastContext'
 import { todayIso } from '../lib/utils'
 import type { LessonInput } from '../types'
 
@@ -18,6 +19,7 @@ export function LessonFormPage() {
   const { id } = useParams()
   const { children, lessons, addLesson, updateLesson } = useData()
   const navigate = useNavigate()
+  const { showToast } = useToast()
   const existing = lessons.find((lesson) => lesson.id === id)
   const [form, setForm] = useState<LessonInput>(createEmptyForm)
   const [saving, setSaving] = useState(false)
@@ -46,9 +48,11 @@ export function LessonFormPage() {
     try {
       if (existing) {
         await updateLesson(existing.id, form)
+        showToast('Čas je uspješno ažuriran.')
         navigate(`/lessons/${existing.id}`)
       } else {
         const lesson = await addLesson(form)
+        showToast('Novi čas je uspješno dodan.')
         navigate(`/lessons/${lesson.id}`)
       }
     } catch (caughtError) {
@@ -63,7 +67,7 @@ export function LessonFormPage() {
       <PageHeader title={existing ? 'Uredi čas' : 'Novi čas'} subtitle="Tema, grupa i domaći zadatak" back />
       <form onSubmit={submit}>
         {error && <div className="mb-4 rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
-        <Card className="space-y-5">
+        <Card className="space-y-5 p-5">
           <div className="grid grid-cols-2 gap-3">
             <FormField label="Datum" htmlFor="datum">
               <input id="datum" type="date" className="field" value={form.datum} onChange={(event) => update('datum', event.target.value)} required />
@@ -87,7 +91,7 @@ export function LessonFormPage() {
           </FormField>
         </Card>
 
-        <div className="mt-5 flex gap-3">
+        <div className="sticky bottom-24 z-20 -mx-4 mt-5 flex gap-3 border-t border-slate-200/70 bg-[#F7F6F1]/95 px-4 pb-2 pt-3 backdrop-blur-xl">
           <Button type="button" variant="secondary" fullWidth onClick={() => navigate(-1)}>Odustani</Button>
           <Button type="submit" fullWidth loading={saving}>Sačuvaj čas</Button>
         </div>
